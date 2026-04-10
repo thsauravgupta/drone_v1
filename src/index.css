@@ -852,7 +852,741 @@ body::after {
   flex-shrink: 0;
 }
 
-/* ---------- Animations (global) ---------- */
+/* ============================================================
+   ALERT BANNER
+   ============================================================ */
+.alert-banner {
+  position: sticky;
+  top: 52px;
+  z-index: 99;
+  animation: slideDown 0.4s var(--ease-out-expo);
+}
+.alert-banner-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 10px 24px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.alert-banner-icon-wrapper {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--r-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,255,255,0.12);
+}
+.alert-banner-content {
+  flex: 1;
+}
+.alert-banner-title {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+.alert-banner-message {
+  font-size: 0.78rem;
+  opacity: 0.9;
+  margin-top: 2px;
+}
+.alert-banner-confidence {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  opacity: 0.7;
+  margin-top: 2px;
+}
+.alert-banner-dismiss {
+  flex-shrink: 0;
+  background: rgba(255,255,255,0.12);
+  border: none;
+  border-radius: var(--r-sm);
+  padding: 6px;
+  cursor: pointer;
+  color: inherit;
+  transition: background 0.2s;
+}
+.alert-banner-dismiss:hover {
+  background: rgba(255,255,255,0.2);
+}
+
+/* Banner color variants */
+.alert-banner-suspicious {
+  background: linear-gradient(90deg, rgba(245,158,11,0.18), rgba(245,158,11,0.08));
+  color: var(--amber);
+  border-bottom: 1px solid rgba(245,158,11,0.25);
+}
+.alert-banner-high-suspicious {
+  background: linear-gradient(90deg, rgba(239,68,68,0.2), rgba(239,68,68,0.08));
+  color: var(--red);
+  border-bottom: 1px solid rgba(239,68,68,0.3);
+  animation: slideDown 0.4s var(--ease-out-expo), flashRedBg 1.5s ease-in-out 3;
+}
+.alert-banner-emergency {
+  background: linear-gradient(90deg, rgba(255,23,68,0.25), rgba(255,23,68,0.1));
+  color: #ff1744;
+  border-bottom: 1px solid rgba(255,23,68,0.4);
+  animation: slideDown 0.4s var(--ease-out-expo), flashRedBg 0.8s ease-in-out infinite;
+}
+
+/* ============================================================
+   AI SURVEILLANCE CAMERA
+   ============================================================ */
+.ai-camera-card {
+  --accent: var(--purple);
+}
+.ai-camera-card.ai-camera-alert {
+  border-color: rgba(239, 68, 68, 0.25);
+  box-shadow: 0 0 30px rgba(239, 68, 68, 0.08);
+}
+
+.ai-cam-risk-badge {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: var(--r-sm);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.ai-camera-frame {
+  position: relative;
+}
+
+/* Risk-colored frame border */
+.risk-frame-suspicious {
+  border-color: rgba(245, 158, 11, 0.3) !important;
+  box-shadow: inset 0 0 20px rgba(245, 158, 11, 0.05);
+}
+.risk-frame-high-suspicious {
+  border-color: rgba(239, 68, 68, 0.4) !important;
+  box-shadow: inset 0 0 25px rgba(239, 68, 68, 0.06);
+  animation: framePulseRed 2s ease-in-out infinite;
+}
+.risk-frame-emergency {
+  border-color: rgba(255, 23, 68, 0.5) !important;
+  box-shadow: inset 0 0 30px rgba(255, 23, 68, 0.08);
+  animation: framePulseRed 1s ease-in-out infinite;
+}
+
+.ai-overlay-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Demo mode styling */
+.camera-demo-mode {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-secondary);
+  position: relative;
+  overflow: hidden;
+}
+.demo-grid-bg {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+  background-size: 30px 30px;
+  animation: gridPulse 4s ease-in-out infinite;
+}
+.demo-content {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.demo-icon {
+  color: var(--cyan);
+  animation: pulse 2s ease-in-out infinite;
+}
+.demo-title {
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  letter-spacing: 0.2em;
+  color: var(--cyan);
+  text-shadow: 0 0 20px rgba(0,212,255,0.4);
+}
+.demo-subtitle {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+}
+
+.demo-detection-box {
+  margin-top: 12px;
+  position: relative;
+}
+.demo-bbox {
+  width: 120px;
+  height: 180px;
+  border: 2px solid var(--emerald);
+  border-radius: 4px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.3s ease;
+}
+.demo-bbox-label {
+  position: absolute;
+  top: -18px;
+  left: 0;
+  padding: 2px 8px;
+  font-size: 0.55rem;
+  font-weight: 700;
+  color: #fff;
+  border-radius: 2px;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+}
+.demo-person-silhouette {
+  width: 60px;
+  height: 100px;
+  color: var(--text-muted);
+}
+.demo-conf {
+  position: absolute;
+  bottom: 4px;
+  right: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 600;
+}
+.demo-detection-box.risk-suspicious .demo-bbox {
+  border-color: var(--amber);
+  box-shadow: 0 0 15px rgba(245, 158, 11, 0.15);
+}
+.demo-detection-box.risk-high-suspicious .demo-bbox {
+  border-color: var(--red);
+  box-shadow: 0 0 20px rgba(239, 68, 68, 0.2);
+  animation: framePulseRed 1.5s ease-in-out infinite;
+}
+.demo-detection-box.risk-emergency .demo-bbox {
+  border-color: #ff1744;
+  box-shadow: 0 0 25px rgba(255, 23, 68, 0.25);
+  animation: framePulseRed 0.8s ease-in-out infinite;
+}
+
+/* AI Camera controls */
+.ai-camera-controls {
+  justify-content: space-between;
+}
+.ai-camera-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ai-status-indicator {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+.ai-status-indicator.active {
+  color: var(--emerald);
+}
+.ai-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+.ai-status-indicator.active .ai-status-dot {
+  background: var(--emerald);
+  animation: dotPulse 2s ease-in-out infinite;
+}
+
+/* ============================================================
+   AI INSIGHTS PANEL
+   ============================================================ */
+.ai-insights-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+/* Risk display */
+.ai-risk-display {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 8px 0 16px;
+}
+.ai-risk-gauge {
+  position: relative;
+  width: 140px;
+  height: 80px;
+}
+.ai-risk-svg {
+  width: 100%;
+  height: 100%;
+}
+.ai-risk-center {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+.ai-risk-value {
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  transition: color 0.5s ease;
+}
+
+.ai-risk-badge {
+  margin-left: auto;
+  padding: 3px 10px;
+  border-radius: var(--r-sm);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+/* Detection rows */
+.ai-detections-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.ai-detect-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: var(--r-sm);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-card);
+  transition: all 0.3s ease;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+.ai-detect-row.active {
+  background: var(--amber-dim);
+  border-color: rgba(245, 158, 11, 0.2);
+  color: var(--amber);
+}
+.ai-detect-indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--bg-tertiary);
+  transition: all 0.3s ease;
+  flex-shrink: 0;
+}
+.ai-detect-indicator.detected {
+  background: var(--amber);
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.5);
+  animation: dotPulse 1.5s ease-in-out infinite;
+}
+.ai-detect-label {
+  flex: 1;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+}
+.ai-detect-status {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.ai-detect-status.clear {
+  color: var(--text-muted);
+}
+.ai-detect-status.detected {
+  color: var(--amber);
+}
+
+/* Confidence bar */
+.ai-confidence-bar-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+}
+.ai-confidence-label {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+  min-width: 70px;
+}
+.ai-confidence-track {
+  flex: 1;
+  height: 4px;
+  background: var(--bg-tertiary);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.ai-confidence-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.5s var(--ease-out-expo);
+  box-shadow: 0 0 8px currentColor;
+}
+.ai-confidence-value {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  min-width: 32px;
+  text-align: right;
+}
+
+/* Stats row */
+.ai-stats-row {
+  display: flex;
+  gap: 1px;
+  background: var(--border-card);
+  border-radius: var(--r-sm);
+  overflow: hidden;
+}
+.ai-stat {
+  flex: 1;
+  text-align: center;
+  padding: 10px 8px;
+  background: var(--bg-secondary);
+}
+.ai-stat-value {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  display: block;
+  line-height: 1.2;
+}
+.ai-stat-label {
+  font-family: var(--font-mono);
+  font-size: 0.55rem;
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Alert history list */
+.ai-history-card {
+  --accent: var(--red);
+}
+.ai-alert-list {
+  max-height: 380px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ai-alert-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 40px 20px;
+  color: var(--text-muted);
+  text-align: center;
+}
+.ai-alert-empty p {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+.ai-alert-empty span {
+  font-size: 0.68rem;
+}
+
+.ai-alert-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-card);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.ai-alert-item:hover {
+  border-color: rgba(0, 212, 255, 0.15);
+}
+.ai-alert-item.acknowledged {
+  opacity: 0.5;
+  cursor: default;
+}
+.ai-alert-item.risk-suspicious {
+  border-left: 3px solid var(--amber);
+}
+.ai-alert-item.risk-high-suspicious {
+  border-left: 3px solid var(--red);
+}
+.ai-alert-item.risk-emergency {
+  border-left: 3px solid #ff1744;
+}
+
+.ai-alert-item-icon {
+  flex-shrink: 0;
+  padding-top: 2px;
+  color: var(--text-muted);
+}
+.ai-alert-item.risk-suspicious .ai-alert-item-icon { color: var(--amber); }
+.ai-alert-item.risk-high-suspicious .ai-alert-item-icon { color: var(--red); }
+.ai-alert-item.risk-emergency .ai-alert-item-icon { color: #ff1744; }
+
+.ai-alert-item-content {
+  flex: 1;
+  min-width: 0;
+}
+.ai-alert-item-msg {
+  font-size: 0.75rem;
+  color: var(--text-primary);
+  display: block;
+}
+.ai-alert-item-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--text-muted);
+}
+.ai-alert-item-risk {
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-weight: 700;
+  font-size: 0.55rem;
+  letter-spacing: 0.05em;
+}
+.risk-text-suspicious { color: var(--amber); background: var(--amber-dim); }
+.risk-text-high-suspicious { color: var(--red); background: var(--red-dim); }
+.risk-text-emergency { color: #ff1744; background: rgba(255,23,68,0.12); }
+
+.ai-clear-btn {
+  margin-left: auto;
+}
+
+/* ============================================================
+   RISK BADGE (Header)
+   ============================================================ */
+.risk-badge-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: var(--r-sm);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  border: 1px solid;
+  transition: all 0.3s ease;
+}
+.risk-badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.risk-badge-dot.pulsing {
+  animation: dotPulse 1.5s ease-in-out infinite;
+}
+.risk-badge-label {
+  line-height: 1;
+}
+
+/* Header alert states */
+.header-alert-suspicious {
+  border-bottom-color: rgba(245, 158, 11, 0.2) !important;
+}
+.header-alert-high-suspicious {
+  border-bottom-color: rgba(239, 68, 68, 0.3) !important;
+}
+.header-alert-emergency {
+  border-bottom-color: rgba(255, 23, 68, 0.4) !important;
+  animation: headerFlash 2s ease-in-out infinite;
+}
+
+/* ============================================================
+   WHATSAPP SETTINGS
+   ============================================================ */
+.whatsapp-card {
+  --accent: #25d366;
+  max-width: 560px;
+}
+.whatsapp-enabled-btn {
+  background: rgba(37, 211, 102, 0.12) !important;
+  color: #25d366 !important;
+  border: 1px solid rgba(37, 211, 102, 0.25) !important;
+}
+
+.whatsapp-setup-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--cyan);
+  padding: 6px 0;
+  margin-bottom: 12px;
+  transition: color 0.2s;
+}
+.whatsapp-setup-toggle:hover {
+  color: var(--text-primary);
+}
+
+.whatsapp-setup-guide {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-card);
+  border-radius: var(--r-md);
+  padding: 16px;
+  margin-bottom: 16px;
+  animation: fadeIn 0.3s ease;
+}
+.whatsapp-setup-guide h4 {
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin-bottom: 10px;
+  color: var(--text-primary);
+}
+.whatsapp-setup-guide ol {
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.whatsapp-setup-guide li {
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+.whatsapp-setup-guide code {
+  background: var(--bg-tertiary);
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--cyan);
+}
+.whatsapp-setup-guide strong {
+  color: var(--text-primary);
+}
+.whatsapp-setup-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 10px;
+  font-size: 0.7rem;
+  color: var(--cyan);
+  text-decoration: none;
+}
+.whatsapp-setup-link:hover {
+  text-decoration: underline;
+}
+
+.whatsapp-config-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.whatsapp-input-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-card);
+  border-radius: var(--r-sm);
+  padding: 4px 10px;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.whatsapp-input-group:focus-within {
+  border-color: rgba(37, 211, 102, 0.3);
+  box-shadow: 0 0 0 3px rgba(37, 211, 102, 0.08);
+}
+.whatsapp-input-icon {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+.whatsapp-input {
+  flex: 1;
+  background: none;
+  border: none;
+  outline: none;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  padding: 6px 0;
+}
+.whatsapp-input::placeholder {
+  color: var(--text-muted);
+}
+
+.whatsapp-test-btn {
+  align-self: flex-start;
+  background: rgba(37, 211, 102, 0.12) !important;
+  color: #25d366 !important;
+  border: 1px solid rgba(37, 211, 102, 0.2) !important;
+}
+.whatsapp-test-btn:hover:not(:disabled) {
+  background: rgba(37, 211, 102, 0.2) !important;
+  box-shadow: 0 0 16px rgba(37, 211, 102, 0.15);
+}
+.whatsapp-test-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.whatsapp-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: var(--r-sm);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  margin-top: 8px;
+}
+.whatsapp-status.success {
+  background: var(--emerald-dim);
+  color: var(--emerald);
+  border: 1px solid rgba(16, 185, 129, 0.15);
+}
+.whatsapp-status.error {
+  background: var(--red-dim);
+  color: var(--red);
+  border: 1px solid rgba(239, 68, 68, 0.15);
+}
+
+/* ============================================================
+   ANIMATIONS (global + new)
+   ============================================================ */
 @keyframes fadeInUp {
   from {
     opacity: 0;
@@ -867,8 +1601,40 @@ body::after {
   from { opacity: 0; }
   to { opacity: 1; }
 }
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes flashRedBg {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+@keyframes framePulseRed {
+  0%, 100% {
+    box-shadow: inset 0 0 20px rgba(239, 68, 68, 0.04);
+  }
+  50% {
+    box-shadow: inset 0 0 35px rgba(239, 68, 68, 0.1);
+  }
+}
+@keyframes headerFlash {
+  0%, 100% { background: rgba(3, 7, 18, 0.75); }
+  50% { background: rgba(255, 23, 68, 0.06); }
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.7; transform: scale(0.95); }
+}
 
-/* ---------- Responsive ---------- */
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
 @media (max-width: 768px) {
   .header-inner {
     flex-direction: column;
@@ -878,6 +1644,7 @@ body::after {
   .header-meta {
     justify-content: center;
     width: 100%;
+    flex-wrap: wrap;
   }
   .header-warning {
     max-width: 100%;
@@ -892,6 +1659,15 @@ body::after {
   .loading-title {
     font-size: 1.4rem;
   }
+  .ai-insights-grid {
+    grid-template-columns: 1fr;
+  }
+  .alert-banner-inner {
+    padding: 8px 16px;
+  }
+  .alert-banner-title {
+    font-size: 0.68rem;
+  }
 }
 
 @media (max-width: 480px) {
@@ -903,5 +1679,12 @@ body::after {
   }
   .circle-gauge-value {
     font-size: 1.3rem;
+  }
+  .ai-stats-row {
+    flex-direction: column;
+  }
+  .risk-badge-header {
+    font-size: 0.58rem;
+    padding: 4px 8px;
   }
 }
