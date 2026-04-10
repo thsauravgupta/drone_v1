@@ -1,34 +1,33 @@
 import {
-  Eye, PersonStanding, ShieldCheck, ShieldAlert, ShieldX,
-  Clock, Trash2, AlertTriangle, Flame,
+  PersonStanding, ShieldCheck, ShieldAlert, ShieldX,
+  Clock, Trash2, AlertTriangle, Flame, Activity, Users, Scan,
 } from 'lucide-react';
 import type { SuspiciousAlert, RiskLevel } from '../types';
-import { getRiskColor, getRiskLabel } from '../types';
+import { getRiskColor, getRiskLabel, getLabelColor } from '../types';
 
 interface Props {
   riskLevel: RiskLevel;
-  maskDetected: boolean;
   runningDetected: boolean;
   confidence: number;
   totalDetections: number;
-  maskCount: number;
   runningCount: number;
+  personCount: number;
+  motionLevel: number;
+  objectCounts: Record<string, number>;
   alerts: SuspiciousAlert[];
   onAcknowledge: (id: string) => void;
   onClearAlerts: () => void;
 }
 
 export default function AIInsightsPanel({
-  riskLevel, maskDetected, runningDetected, confidence,
-  totalDetections, maskCount, runningCount,
+  riskLevel, runningDetected, confidence,
+  totalDetections, runningCount, personCount, motionLevel, objectCounts,
   alerts, onAcknowledge, onClearAlerts,
 }: Props) {
   const riskColor = getRiskColor(riskLevel);
   const riskLabel = getRiskLabel(riskLevel);
-
-  const ShieldIcon = riskLevel === 'safe' ? ShieldCheck
-    : riskLevel === 'suspicious' ? ShieldAlert
-    : ShieldX;
+  const ShieldIcon = riskLevel === 'safe' ? ShieldCheck : riskLevel === 'suspicious' ? ShieldAlert : ShieldX;
+  const objectEntries = Object.entries(objectCounts).sort((a, b) => b[1] - a[1]);
 
   return (
     <div className="ai-insights-grid" id="ai-insights">
@@ -39,15 +38,13 @@ export default function AIInsightsPanel({
             <ShieldIcon size={18} color={riskColor} />
           </div>
           <span className="card-label">THREAT ANALYSIS</span>
-          <div
-            className={`ai-risk-badge risk-badge-${riskLevel}`}
-            style={{ background: `${riskColor}18`, color: riskColor }}
-          >
+          <div className={`ai-risk-badge risk-badge-${riskLevel}`}
+            style={{ background: `${riskColor}18`, color: riskColor }}>
             {riskLabel}
           </div>
         </div>
 
-        {/* Risk Level Display */}
+        {/* Risk gauge */}
         <div className="ai-risk-display">
           <div className="ai-risk-gauge">
             <svg viewBox="0 0 120 70" className="ai-risk-svg">
@@ -59,21 +56,8 @@ export default function AIInsightsPanel({
                   <stop offset="100%" stopColor="#ff1744" />
                 </linearGradient>
               </defs>
-              {/* Background arc */}
-              <path
-                d="M 10 60 A 50 50 0 0 1 110 60"
-                fill="none"
-                stroke="var(--bg-tertiary)"
-                strokeWidth="8"
-                strokeLinecap="round"
-              />
-              {/* Filled arc */}
-              <path
-                d="M 10 60 A 50 50 0 0 1 110 60"
-                fill="none"
-                stroke="url(#riskGradient)"
-                strokeWidth="8"
-                strokeLinecap="round"
+              <path d="M 10 60 A 50 50 0 0 1 110 60" fill="none" stroke="var(--bg-tertiary)" strokeWidth="8" strokeLinecap="round" />
+              <path d="M 10 60 A 50 50 0 0 1 110 60" fill="none" stroke="url(#riskGradient)" strokeWidth="8" strokeLinecap="round"
                 strokeDasharray="157"
                 strokeDashoffset={157 * (1 - (
                   riskLevel === 'safe' ? 0.1
@@ -92,14 +76,6 @@ export default function AIInsightsPanel({
 
         {/* Detection indicators */}
         <div className="ai-detections-list">
-          <div className={`ai-detect-row ${maskDetected ? 'active' : ''}`}>
-            <div className={`ai-detect-indicator ${maskDetected ? 'detected' : ''}`} />
-            <Eye size={16} />
-            <span className="ai-detect-label">Mask Detection</span>
-            <span className={`ai-detect-status ${maskDetected ? 'detected' : 'clear'}`}>
-              {maskDetected ? 'DETECTED' : 'CLEAR'}
-            </span>
-          </div>
 
           <div className={`ai-detect-row ${runningDetected ? 'active' : ''}`}>
             <div className={`ai-detect-indicator ${runningDetected ? 'detected' : ''}`} />
@@ -109,18 +85,29 @@ export default function AIInsightsPanel({
               {runningDetected ? 'DETECTED' : 'CLEAR'}
             </span>
           </div>
+          <div className={`ai-detect-row ${personCount >= 5 ? 'active' : ''}`}>
+            <div className={`ai-detect-indicator ${personCount >= 5 ? 'detected' : ''}`} />
+            <Users size={16} />
+            <span className="ai-detect-label">Crowd Detection ({personCount} persons)</span>
+            <span className={`ai-detect-status ${personCount >= 5 ? 'detected' : 'clear'}`}>
+              {personCount >= 5 ? 'CROWD' : personCount > 0 ? `${personCount}` : 'NONE'}
+            </span>
+          </div>
+          <div className={`ai-detect-row ${motionLevel > 60 ? 'active' : ''}`}>
+            <div className={`ai-detect-indicator ${motionLevel > 60 ? 'detected' : ''}`} />
+            <Activity size={16} />
+            <span className="ai-detect-label">Motion Level</span>
+            <span className={`ai-detect-status ${motionLevel > 60 ? 'detected' : 'clear'}`}>
+              {motionLevel}%
+            </span>
+          </div>
 
+          {/* Confidence bar */}
           {confidence > 0 && (
             <div className="ai-confidence-bar-wrapper">
               <span className="ai-confidence-label">Confidence</span>
               <div className="ai-confidence-track">
-                <div
-                  className="ai-confidence-fill"
-                  style={{
-                    width: `${confidence * 100}%`,
-                    background: riskColor,
-                  }}
-                />
+                <div className="ai-confidence-fill" style={{ width: `${confidence * 100}%`, background: riskColor }} />
               </div>
               <span className="ai-confidence-value" style={{ color: riskColor }}>
                 {(confidence * 100).toFixed(0)}%
@@ -129,16 +116,35 @@ export default function AIInsightsPanel({
           )}
         </div>
 
+        {/* Object detection summary */}
+        {objectEntries.length > 0 && (
+          <div className="ai-objects-summary">
+            <div className="ai-objects-header">
+              <Scan size={13} />
+              <span>Detected Objects</span>
+              <span className="ai-objects-total">{objectEntries.reduce((s, [, c]) => s + c, 0)}</span>
+            </div>
+            <div className="ai-objects-tags">
+              {objectEntries.map(([label, count]) => (
+                <span key={label} className="ai-object-tag" style={{
+                  borderColor: getLabelColor(label),
+                  color: getLabelColor(label),
+                }}>
+                  <span className="ai-object-dot" style={{ background: getLabelColor(label) }} />
+                  {label}{count > 1 ? ` ×${count}` : ''}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Stats */}
         <div className="ai-stats-row">
           <div className="ai-stat">
             <span className="ai-stat-value">{totalDetections}</span>
             <span className="ai-stat-label">Total Scans</span>
           </div>
-          <div className="ai-stat">
-            <span className="ai-stat-value" style={{ color: maskCount > 0 ? 'var(--amber)' : undefined }}>{maskCount}</span>
-            <span className="ai-stat-label">Mask Events</span>
-          </div>
+
           <div className="ai-stat">
             <span className="ai-stat-value" style={{ color: runningCount > 0 ? 'var(--amber)' : undefined }}>{runningCount}</span>
             <span className="ai-stat-label">Running Events</span>
@@ -155,29 +161,25 @@ export default function AIInsightsPanel({
           <span className="card-label">ALERT HISTORY</span>
           {alerts.length > 0 && (
             <button className="btn btn-sm btn-ghost ai-clear-btn" onClick={onClearAlerts}>
-              <Trash2 size={12} />
-              Clear
+              <Trash2 size={12} /> Clear
             </button>
           )}
         </div>
-
         <div className="ai-alert-list">
           {alerts.length === 0 ? (
             <div className="ai-alert-empty">
               <ShieldCheck size={32} strokeWidth={1} />
               <p>No alerts recorded</p>
-              <span>Alerts will appear here when suspicious activity is detected</span>
+              <span>Alerts appear here when suspicious activity is detected</span>
             </div>
           ) : (
             alerts.map(alert => (
-              <div
-                key={alert.id}
+              <div key={alert.id}
                 className={`ai-alert-item ${alert.acknowledged ? 'acknowledged' : ''} risk-${alert.riskLevel}`}
-                onClick={() => !alert.acknowledged && onAcknowledge(alert.id)}
-              >
+                onClick={() => !alert.acknowledged && onAcknowledge(alert.id)}>
                 <div className="ai-alert-item-icon">
                   {alert.type === 'fire' ? <Flame size={14} />
-                    : alert.type === 'mask+running' ? <ShieldX size={14} />
+                    : alert.type === 'crowd' ? <Users size={14} />
                     : <AlertTriangle size={14} />}
                 </div>
                 <div className="ai-alert-item-content">

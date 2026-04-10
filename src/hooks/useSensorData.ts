@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import type { SensorData, HistoricalDataPoint, ConnectionStatus } from '../types';
 
 const POLL_INTERVAL = 2000;
@@ -10,7 +10,6 @@ let simHumidity = 55;
 let simAQ = 250;
 
 function simulateSensorData(): SensorData {
-  // gentle random walk for realism
   simTemp += (Math.random() - 0.48) * 1.2;
   simTemp = Math.max(10, Math.min(45, simTemp));
 

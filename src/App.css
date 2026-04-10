@@ -59,7 +59,7 @@
 
 /* Charts section */
 .charts-section-wrapper {
-  animation: fadeInUp 0.5s var(--ease-out-expo) 0.45s both;
+  animation: fadeInUp 0.5s var(--ease-out-expo) 0.55s both;
 }
 
 /* AI Insights section */
@@ -67,8 +67,13 @@
   animation: fadeInUp 0.5s var(--ease-out-expo) 0.4s both;
 }
 
-/* WhatsApp section */
-.whatsapp-section-wrapper {
+/* Sensor AI section */
+.sensor-ai-wrapper {
+  animation: fadeInUp 0.5s var(--ease-out-expo) 0.3s both;
+}
+
+/* Notification section */
+.notification-section-wrapper {
   animation: fadeInUp 0.5s var(--ease-out-expo) 0.45s both;
 }
 
@@ -115,5 +120,212 @@
   .sensor-grid {
     grid-template-columns: 1fr;
     gap: 16px;
+  }
+}
+
+/* ============================================================
+   Sensor AI Panel — Premium Styles
+   ============================================================ */
+
+.sensor-ai-card {
+  border: 1px solid rgba(168, 85, 247, 0.15);
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+.sensor-ai-card:hover {
+  border-color: rgba(168, 85, 247, 0.3);
+  box-shadow: 0 0 30px rgba(168, 85, 247, 0.08);
+}
+.sensor-ai-alert {
+  border-color: rgba(255, 23, 68, 0.3) !important;
+  box-shadow: 0 0 30px rgba(255, 23, 68, 0.1) !important;
+}
+.sensor-ai-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 40px 20px;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+.sensor-ai-loading .pulse-icon {
+  color: #a855f7;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.sensor-ai-badge {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+
+.sensor-ai-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 4px 0;
+}
+
+/* ── Gauge Row ─────────────────────────── */
+.sensor-ai-gauges {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.sensor-ai-gauge {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--border-card);
+  transition: background 0.2s, border-color 0.2s;
+}
+.sensor-ai-gauge:hover {
+  background: rgba(255,255,255,0.04);
+  border-color: rgba(255,255,255,0.08);
+}
+
+.gauge-ring {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: conic-gradient(
+    var(--gauge-color) 0%,
+    var(--gauge-color) var(--gauge-pct),
+    rgba(255,255,255,0.06) var(--gauge-pct),
+    rgba(255,255,255,0.06) 100%
+  );
+  position: relative;
+}
+.gauge-ring::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  background: var(--bg-card);
+}
+.gauge-ring > svg {
+  position: relative;
+  z-index: 1;
+}
+
+.gauge-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.gauge-value {
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.02em;
+}
+.gauge-label {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.gauge-score {
+  font-size: 0.62rem;
+  color: var(--text-muted);
+  opacity: 0.7;
+}
+
+/* ── Progress Bars ─────────────────────── */
+.sensor-ai-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sai-bar-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.sai-bar-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+}
+.sai-bar-head span:last-child {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.sai-bar-track {
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255,255,255,0.05);
+  overflow: hidden;
+}
+.sai-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.6s ease;
+}
+
+/* ── Recommendations ───────────────────── */
+.sensor-ai-recs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sai-rec {
+  font-size: 0.73rem;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border-left: 3px solid transparent;
+}
+.sai-rec-ok {
+  background: rgba(0, 230, 118, 0.06);
+  border-left-color: #00e676;
+  color: #a8e6cf;
+}
+.sai-rec-warn {
+  background: rgba(255, 23, 68, 0.08);
+  border-left-color: #ff1744;
+  color: #ff8a80;
+}
+
+/* ── Input Chips ───────────────────────── */
+.sensor-ai-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 4px;
+}
+.sai-input-chip {
+  font-size: 0.62rem;
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+}
+.sai-model-chip {
+  background: rgba(168, 85, 247, 0.1);
+  border-color: rgba(168, 85, 247, 0.2);
+  color: #c084fc;
+  font-weight: 500;
+}
+
+/* ── Responsive ────────────────────────── */
+@media (max-width: 900px) {
+  .sensor-ai-gauges {
+    grid-template-columns: 1fr;
   }
 }

@@ -1,5 +1,5 @@
 /* ============================================================
-   Types — Bio-Drone Telemetry + Suspicious Behavior Detection
+   Types — Bio-Drone Telemetry + AI Surveillance + Sensor AI
    ============================================================ */
 
 // ---------- Sensor Types ----------
@@ -51,30 +51,36 @@ export interface BoundingBox {
   y: number;
   width: number;
   height: number;
+  label: string;
+  confidence: number;
+  color: string;
 }
 
 export interface DetectionResult {
   personDetected: boolean;
-  maskDetected: boolean;
+  personCount: number;
   runningDetected: boolean;
   fireDetected: boolean;
   confidence: number;
   boundingBoxes: BoundingBox[];
+  objectCounts: Record<string, number>;
+  motionLevel: number; // 0-100
   timestamp: number;
+  frameData?: string;
 }
 
 export interface SuspiciousAlert {
   id: string;
-  type: 'mask' | 'running' | 'mask+running' | 'fire';
+  type: 'running' | 'fire' | 'crowd' | 'motion';
   message: string;
   riskLevel: RiskLevel;
   timestamp: Date;
   acknowledged: boolean;
 }
 
-export interface WhatsAppConfig {
-  phoneNumber: string;
-  apiKey: string;
+export interface TelegramConfig {
+  botToken: string;
+  chatId: string;
   enabled: boolean;
 }
 
@@ -82,8 +88,9 @@ export interface WhatsAppConfig {
 
 export function computeRiskLevel(detection: DetectionResult): RiskLevel {
   if (detection.fireDetected) return 'emergency';
-  if (detection.maskDetected && detection.runningDetected) return 'high-suspicious';
-  if (detection.maskDetected || detection.runningDetected) return 'suspicious';
+  if (detection.personCount >= 5) return 'high-suspicious';
+  if (detection.runningDetected) return 'suspicious';
+  if (detection.motionLevel > 80) return 'suspicious';
   return 'safe';
 }
 
@@ -116,8 +123,61 @@ export function getRiskEmoji(level: RiskLevel): string {
 
 export function getAlertMessage(detection: DetectionResult): string {
   if (detection.fireDetected) return 'Fire/smoke detected in monitoring area';
-  if (detection.maskDetected && detection.runningDetected) return 'Running person wearing mask detected';
-  if (detection.maskDetected) return 'Person wearing mask detected';
   if (detection.runningDetected) return 'Running person detected';
+  if (detection.personCount >= 5) return `Crowd detected: ${detection.personCount} persons`;
+  if (detection.motionLevel > 80) return 'High motion activity detected';
   return 'No threats detected';
+}
+
+// ---------- Sensor AI Types (Backend ML) ----------
+
+export type ComfortLevel = 'Comfortable' | 'Uncomfortable' | 'Dangerous';
+export type FireRisk = 'Safe' | 'Moderate' | 'High' | 'Critical';
+
+export interface SensorAIResult {
+  comfortLevel: ComfortLevel;
+  comfortScore: number;       // 0-100
+  fireRisk: FireRisk;
+  fireRiskScore: number;      // 0-100
+  environmentRisk: number;    // 0-100 overall
+  recommendations: string[];
+}
+
+export function getComfortColor(level: ComfortLevel): string {
+  switch (level) {
+    case 'Comfortable': return 'var(--emerald)';
+    case 'Uncomfortable': return 'var(--amber)';
+    case 'Dangerous': return '#ff1744';
+    default: return 'var(--blue)';
+  }
+}
+
+
+// Detection label colors for COCO-SSD objects
+const LABEL_COLORS: Record<string, string> = {
+  person: '#00d4ff',
+  car: '#f59e0b',
+  truck: '#f59e0b',
+  bicycle: '#8b5cf6',
+  motorcycle: '#8b5cf6',
+  dog: '#10b981',
+  cat: '#10b981',
+  bird: '#10b981',
+  horse: '#10b981',
+  bottle: '#3b82f6',
+  cup: '#3b82f6',
+  chair: '#64748b',
+  couch: '#64748b',
+  'cell phone': '#ec4899',
+  laptop: '#ec4899',
+  tv: '#ec4899',
+  book: '#06b6d4',
+  backpack: '#f97316',
+  handbag: '#f97316',
+  knife: '#ef4444',
+  scissors: '#ef4444',
+};
+
+export function getLabelColor(label: string): string {
+  return LABEL_COLORS[label] || '#94a3b8';
 }
